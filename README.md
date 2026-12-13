@@ -1,6 +1,13 @@
 PHP ETL — Validator transformers
 ================================
 
+[![CI](https://github.com/Ang3/php-etl-validator-transformer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ang3/php-etl-validator-transformer/actions/workflows/ci.yml)
+[![PHP Version Require](https://poser.pugx.org/ang3/php-etl-validator-transformer/require/php)](https://packagist.org/packages/ang3/php-etl-validator-transformer)
+[![Latest Stable Version](https://poser.pugx.org/ang3/php-etl-validator-transformer/v/stable)](https://packagist.org/packages/ang3/php-etl-validator-transformer)
+[![Latest Unstable Version](https://poser.pugx.org/ang3/php-etl-validator-transformer/v/unstable)](https://packagist.org/packages/ang3/php-etl-validator-transformer)
+[![Total Downloads](https://poser.pugx.org/ang3/php-etl-validator-transformer/downloads)](https://packagist.org/packages/ang3/php-etl-validator-transformer)
+[![License](https://poser.pugx.org/ang3/php-etl-validator-transformer/license)](https://packagist.org/packages/ang3/php-etl-validator-transformer)
+
 Validation for the [PHP ETL Engine](https://github.com/Ang3/php-etl-engine) with **any Symfony constraint**: maintained
 references (IBAN registry, BIC, countries, currencies...), standards (ISBN, Luhn, card schemes, IP...) and generic rules
 (lengths, ranges, choices, regular expressions, expressions between values).
