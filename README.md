@@ -5,7 +5,7 @@ Validation for the [PHP ETL Engine](https://github.com/Ang3/php-etl-engine) with
 references (IBAN registry, BIC, countries, currencies...), standards (ISBN, Luhn, card schemes, IP...) and generic rules
 (lengths, ranges, choices, regular expressions, expressions between values).
 
-The transformers of the engine **clean and normalize**, this bridge **validates**.
+The normalizers **clean and normalize**, this bridge **validates**.
 
 Installation
 ------------
