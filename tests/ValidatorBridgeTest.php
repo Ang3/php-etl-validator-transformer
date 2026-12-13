@@ -132,20 +132,21 @@ final class ValidatorBridgeTest extends TestCase
         $report = $builder->buildEngine()->process(Dataset::fromArrays(new Definition(
             fields: [
                 // The core transformer cleans, the validator checks the registry
-                new FieldMetadata('iban', new FieldSourceMetadata('IBAN'), steps: [new ComponentMetadata('iban'), new ComponentMetadata('validate', ['constraints' => ['Iban']])]),
-                new FieldMetadata('email', new FieldSourceMetadata('Email'), steps: [new ComponentMetadata('email')]),
+                // The registry maintained by Symfony checks the length of the IBAN of each country
+                new FieldMetadata('iban', new FieldSourceMetadata('IBAN'), steps: [new ComponentMetadata('validate', ['constraints' => ['Iban']])]),
+                new FieldMetadata('email', new FieldSourceMetadata('Email')),
             ],
             validators: [new ComponentMetadata('constraints', ['fields' => ['email' => ['NotBlank']]])],
         ), [
-            ['IBAN' => 'fr76 3000 6000 0112 3456 7890 189', 'Email' => 'a@example.com'],
+            ['IBAN' => 'FR76 3000 6000 0112 3456 7890 189', 'Email' => 'a@example.com'],
             ['IBAN' => 'FR76 3000 6000 0112 3456 7890 18', 'Email' => 'a@example.com'],
             ['IBAN' => 'FR7630006000011234567890189', 'Email' => ''],
         ]));
 
         self::assertFalse($report->hasFatalError());
         self::assertSame(1, $report->validRows());
-        self::assertSame('FR7630006000011234567890189', $rows[0]->output->get('iban'));
-        self::assertSame(['invalid_iban' => 1, 'row_validation_failed' => 1], $report->invalidRowCountsByCode());
+        self::assertSame('FR76 3000 6000 0112 3456 7890 189', $rows[0]->output->get('iban'));
+        self::assertSame(['invalid_field_value' => 1, 'row_validation_failed' => 1], $report->invalidRowCountsByCode());
     }
 
     /**

@@ -4,27 +4,34 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d7004fc49b3fa1e82a2494611ccced82",
+    "content-hash": "bcb745a23021390e75af12ae304c44c2",
     "packages": [
         {
             "name": "ang3/php-etl-engine",
-            "version": "0.2.0",
+            "version": "0.1.0",
             "dist": {
                 "type": "path",
                 "url": "../php-etl-engine",
-                "reference": "fd90035f3bcd1896d8f8bdb42566443cd67413c4"
+                "reference": "45650c11bd9fe9b2931cb06512ce01059a9a5dbd"
             },
             "require": {
                 "php": ">=8.2",
                 "webmozart/assert": "^2.1"
             },
             "require-dev": {
+                "ang3/php-etl-normalizer-transformer": "^0.1",
                 "friendsofphp/php-cs-fixer": "^3.92",
                 "phpstan/phpstan": "^2.1",
                 "symfony/test-pack": "^1.0",
                 "symfony/var-dumper": "^6.3"
             },
             "type": "component",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev",
+                    "dev-dev": "0.1.x-dev"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "Ang3\\Component\\ETL\\": "src/",

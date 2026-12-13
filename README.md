@@ -27,7 +27,7 @@ use Ang3\Component\ETL\Pipeline\PipelineBuilder;
 
 $builder = ValidatorComponents::register(PipelineBuilder::create()->writer($writer));
 
-// A field: cleaned by the engine, then validated against the IBAN registry
+// A field: cleaned by the "iban" normalizer (ang3/php-etl-normalizer-transformer), then validated against the IBAN registry
 steps: [new ComponentMetadata('iban'), new ComponentMetadata('validate', ['constraints' => ['Iban']])],
 
 // A row: values checked together
