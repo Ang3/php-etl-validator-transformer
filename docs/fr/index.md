@@ -11,8 +11,10 @@ Une contrainte se déclare par :
 - une map avec son `name` et ses `options` — les arguments nommés de son constructeur :
   `{"name": "Length", "options": {"max": 255}}`.
 
-Les options des contraintes composites (`All`, `AtLeastOneOf`, `Sequentially`, `Collection`…) peuvent contenir des
-déclarations : `{"name": "All", "options": {"constraints": [{"name": "Length", "options": {"min": 2}}]}}`.
+Les options des contraintes composites qui contiennent des contraintes — `constraints` (`All`, `AtLeastOneOf`,
+`Sequentially`, `Optional`, `Required`, `When`), `otherwise` (`When`) et les `fields` de `Collection` — acceptent aussi des
+déclarations, noms courts compris ; les autres options gardent leur valeur quelle que soit sa forme. Par exemple :
+`{"name": "All", "options": {"constraints": [{"name": "Length", "options": {"min": 2}}]}}`.
 
 Les déclarations sont contrôlées avant la première ligne (contrainte inconnue, arguments invalides) et construites une
 seule fois.

@@ -149,6 +149,45 @@ final class ValidatorBridgeTest extends TestCase
         self::assertSame(['invalid_field_value' => 1, 'row_validation_failed' => 1], $report->invalidRowCountsByCode());
     }
 
+    public function testDeclarationsFoundByTheReview(): void
+    {
+        $factory = new ConstraintFactory();
+
+        // Short names inside the composite constraints
+        [$all] = $factory->createAll([['name' => 'All', 'options' => ['constraints' => ['NotBlank']]]]);
+        self::assertInstanceOf(All::class, $all);
+        self::assertInstanceOf(NotBlank::class, $all->constraints[0]);
+
+        [$collection] = $factory->createAll([['name' => 'Collection', 'options' => ['fields' => ['email' => 'Email', 'name' => 'NotBlank']]]]);
+        self::assertInstanceOf(\Symfony\Component\Validator\Constraints\Collection::class, $collection);
+        self::assertSame(['email', 'name'], array_keys($collection->fields));
+
+        // A business option shaped like a declaration is kept as is
+        [$expression] = $factory->createAll([['name' => 'Expression', 'options' => ['expression' => 'value == x', 'values' => ['name' => 'x']]]]);
+        self::assertSame(['name' => 'x'], $expression->values);
+
+        // Constraint objects holding closures can be cached
+        $callback = new \Symfony\Component\Validator\Constraints\Callback(static fn () => null);
+        self::assertSame($factory->createAll([$callback]), $factory->createAll([$callback]));
+    }
+
+    public function testASingleMapDeclarationPerField(): void
+    {
+        $validator = new ConstraintsRowValidator();
+        $options = $validator->optionsSchema()->resolve(['fields' => [
+            'code' => ['name' => 'Length', 'options' => ['min' => 3]],
+            'tags' => [['name' => 'All', 'options' => ['constraints' => [['name' => 'Length', 'options' => ['max' => 2]]]]]],
+        ]]);
+
+        try {
+            $validator->validate($options, $this->context(['code' => 'AB', 'tags' => ['ok', 'too long']]));
+            self::fail('An exception was expected.');
+        } catch (RowValidationException $exception) {
+            self::assertSame(['code', 'tags'], $exception->fields());
+            self::assertStringContainsString('tags[1]: ', $exception->getMessage());
+        }
+    }
+
     /**
      * @param array<string, mixed> $options
      */

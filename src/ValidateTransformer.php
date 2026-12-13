@@ -38,7 +38,7 @@ final class ValidateTransformer implements FieldTransformerInterface
 
     public const NAME = 'validate';
 
-    private ValidatorInterface $validator;
+    private readonly ValidatorInterface $validator;
 
     public function __construct(?ValidatorInterface $validator = null, ?ConstraintFactory $constraintFactory = null)
     {

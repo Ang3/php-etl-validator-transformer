@@ -21,7 +21,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  */
 trait ViolationsTrait
 {
-    private ConstraintFactory $constraintFactory;
+    private readonly ConstraintFactory $constraintFactory;
 
     /**
      * An option holding constraint declarations, checked before the first row.
@@ -31,7 +31,7 @@ trait ViolationsTrait
         return new OptionDefinition($name, OptionType::List, required: $required, default: [], validator: function (mixed $value): ?string {
             try {
                 $this->constraintFactory->createAll(\is_array($value) ? array_values($value) : []);
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException|\Symfony\Component\Validator\Exception\ExceptionInterface $e) {
                 return $e->getMessage();
             }
 

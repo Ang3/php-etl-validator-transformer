@@ -36,7 +36,7 @@ final class ConstraintsRowValidator implements RowValidatorInterface
 
     public const NAME = 'constraints';
 
-    private ValidatorInterface $validator;
+    private readonly ValidatorInterface $validator;
 
     public function __construct(?ValidatorInterface $validator = null, ?ConstraintFactory $constraintFactory = null)
     {
@@ -55,7 +55,7 @@ final class ConstraintsRowValidator implements RowValidatorInterface
             new OptionDefinition('fields', OptionType::Map, default: [], validator: function (mixed $value): ?string {
                 foreach (\is_array($value) ? $value : [] as $field => $declarations) {
                     try {
-                        $this->constraintFactory->createAll(\is_array($declarations) ? array_values($declarations) : [$declarations]);
+                        $this->constraintFactory->createAll(self::declarations($declarations));
                     } catch (\InvalidArgumentException $e) {
                         return sprintf('Field "%s": %s', $field, $e->getMessage());
                     }
@@ -76,7 +76,7 @@ final class ConstraintsRowValidator implements RowValidatorInterface
 
         foreach (\is_array($options['fields']) ? $options['fields'] : [] as $field => $declarations) {
             $field = (string) $field;
-            $constraints = $this->constraintFactory->createAll(\is_array($declarations) ? array_values($declarations) : [$declarations]);
+            $constraints = $this->constraintFactory->createAll(self::declarations($declarations));
             $fieldViolations = $this->validator->validate($context->get($field), $constraints, $groups);
 
             if (\count($fieldViolations) > 0) {
@@ -88,7 +88,7 @@ final class ConstraintsRowValidator implements RowValidatorInterface
                         $violation->getMessageTemplate(),
                         $violation->getParameters(),
                         $violation->getRoot(),
-                        $field,
+                        self::joinPath($field, $violation->getPropertyPath()),
                         $violation->getInvalidValue(),
                         $violation->getPlural(),
                         $violation->getCode(),
@@ -111,5 +111,27 @@ final class ConstraintsRowValidator implements RowValidatorInterface
         }
 
         throw new RowValidationException(message: sprintf('The row is invalid: %s', self::messages($violations)), fields: $fields, validator: self::NAME, details: self::violationDetails($violations));
+    }
+
+    /**
+     * The declarations of a field: one declaration (a name or a map with its name), or a list of them.
+     *
+     * @return list<mixed>
+     */
+    private static function declarations(mixed $declarations): array
+    {
+        return \is_array($declarations) && array_is_list($declarations) ? $declarations : [$declarations];
+    }
+
+    /**
+     * "tags" + "[1]" gives "tags[1]", "address" + "city" gives "address.city".
+     */
+    private static function joinPath(string $field, string $path): string
+    {
+        return match (true) {
+            '' === $path => $field,
+            str_starts_with($path, '[') => $field.$path,
+            default => $field.'.'.$path,
+        };
     }
 }

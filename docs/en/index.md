@@ -11,7 +11,9 @@ A constraint is declared by:
 - a map with its `name` and its `options` — the named arguments of its constructor:
   `{"name": "Length", "options": {"max": 255}}`.
 
-The options of the composite constraints (`All`, `AtLeastOneOf`, `Sequentially`, `Collection`...) may hold declarations:
+The options of the composite constraints which hold constraints — `constraints` (`All`, `AtLeastOneOf`, `Sequentially`,
+`Optional`, `Required`, `When`), `otherwise` (`When`) and the `fields` of `Collection` — take declarations too, short
+names included; the other options keep their values whatever their shape:
 `{"name": "All", "options": {"constraints": [{"name": "Length", "options": {"min": 2}}]}}`.
 
 The declarations are checked before the first row (unknown constraint, invalid arguments) and built once.

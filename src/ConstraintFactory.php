@@ -26,6 +26,12 @@ final class ConstraintFactory
     public const SYMFONY_NAMESPACE = 'Symfony\\Component\\Validator\\Constraints\\';
 
     /**
+     * Options of the composite constraints holding constraints (All, AtLeastOneOf, Sequentially, Optional, Required,
+     * When...): their declarations are built; "fields" of Collection is a map of such declarations.
+     */
+    public const CONSTRAINT_OPTIONS = ['constraints', 'otherwise'];
+
+    /**
      * @var array<string, list<Constraint>>
      */
     private array $built = [];
@@ -39,7 +45,7 @@ final class ConstraintFactory
      */
     public function createAll(array $declarations): array
     {
-        $key = serialize($declarations);
+        $key = self::cacheKey($declarations);
 
         return $this->built[$key] ??= array_map($this->create(...), array_values($declarations));
     }
@@ -92,7 +98,8 @@ final class ConstraintFactory
     }
 
     /**
-     * Builds the nested declarations of the composite constraints.
+     * Builds the nested declarations of the composite constraints, under the options which hold constraints only: the
+     * other options keep their values, whatever their shape.
      *
      * @param array<array-key, mixed> $options
      *
@@ -100,23 +107,45 @@ final class ConstraintFactory
      */
     private function buildOptions(array $options): array
     {
-        foreach ($options as $key => $value) {
-            if (\is_array($value) && self::isDeclaration($value)) {
-                $options[$key] = $this->create($value);
-            } elseif (\is_array($value) && [] !== $value && array_is_list($value) && [] === array_filter($value, static fn (mixed $item): bool => !self::isDeclaration($item))) {
-                $options[$key] = array_map($this->create(...), $value);
-            } elseif (\is_array($value) && 'fields' === $key) {
-                // Collection: a map of field names and their declarations
-                $options[$key] = array_map(fn (mixed $item): mixed => \is_array($item) && array_is_list($item) ? array_map($this->create(...), $item) : (self::isDeclaration($item) ? $this->create($item) : $item), $value);
+        foreach (self::CONSTRAINT_OPTIONS as $key) {
+            if (\array_key_exists($key, $options)) {
+                $options[$key] = $this->buildDeclarations($options[$key]);
             }
+        }
+
+        // Collection: the declarations of each field
+        if (\is_array($options['fields'] ?? null)) {
+            $options['fields'] = array_map($this->buildDeclarations(...), $options['fields']);
         }
 
         return $options;
     }
 
-    private static function isDeclaration(mixed $value): bool
+    /**
+     * A declaration or a list of declarations.
+     *
+     * @return Constraint|list<Constraint>
+     */
+    private function buildDeclarations(mixed $value): Constraint|array
     {
-        return $value instanceof Constraint
-            || (\is_array($value) && \is_string($value['name'] ?? null) && [] === array_diff(array_keys($value), ['name', 'options']));
+        return \is_array($value) && array_is_list($value) ? array_map($this->create(...), $value) : $this->create($value);
+    }
+
+    /**
+     * A key identifying the declarations, the constraint objects by their identity (they may hold closures).
+     *
+     * @param list<mixed> $declarations
+     */
+    private static function cacheKey(array $declarations): string
+    {
+        $normalize = static function (mixed $value) use (&$normalize): mixed {
+            return match (true) {
+                \is_object($value) => \sprintf('object#%d', spl_object_id($value)),
+                \is_array($value) => array_map($normalize, $value),
+                default => $value,
+            };
+        };
+
+        return serialize($normalize($declarations));
     }
 }
