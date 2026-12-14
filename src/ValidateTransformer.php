@@ -56,7 +56,7 @@ final class ValidateTransformer implements FieldTransformerInterface
         return new OptionsSchema(
             $this->constraintsOption('constraints', true),
             new OptionDefinition('groups', OptionType::List, nullable: true, itemType: OptionType::String),
-            new OptionDefinition('on_invalid', OptionType::String, default: 'error', allowedValues: ['error', 'null', 'pass']),
+            new OptionDefinition('on_invalid', OptionType::String, default: InvalidValue::Error, enum: InvalidValue::class),
         );
     }
 
@@ -70,10 +70,13 @@ final class ValidateTransformer implements FieldTransformerInterface
             return $value;
         }
 
-        return match (self::stringOption($options, 'on_invalid')) {
-            'null' => null,
-            'pass' => $value,
-            default => throw $this->invalid($field, $value, EtlErrorCode::InvalidFieldValue, sprintf('The value of field "%s" is invalid: %s', $field->reference, self::messages($violations)), self::violationDetails($violations)),
+        $onInvalid = $options['on_invalid'];
+        \assert($onInvalid instanceof InvalidValue);
+
+        return match ($onInvalid) {
+            InvalidValue::Null => null,
+            InvalidValue::Pass => $value,
+            InvalidValue::Error => throw $this->invalid($field, $value, EtlErrorCode::InvalidFieldValue, sprintf('The value of field "%s" is invalid: %s', $field->reference, self::messages($violations)), self::violationDetails($violations)),
         };
     }
 }
