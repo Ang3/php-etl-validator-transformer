@@ -5,7 +5,5 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./:/app
-      # Development only: the engine is read from the sibling repository until its 0.1.0 is released
-      - ../php-etl-engine:/php-etl-engine
     working_dir: /app
     tty: true

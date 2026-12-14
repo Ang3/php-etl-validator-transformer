@@ -40,18 +40,6 @@
     "symfony/intl": "^7.4 || ^8.0",
     "symfony/expression-language": "^7.4 || ^8.0"
   },
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../php-etl-engine",
-      "options": {
-        "symlink": true,
-        "versions": {
-          "ang3/php-etl-engine": "0.1.0"
-        }
-      }
-    }
-  ],
   "config": {
     "sort-packages": true
   },

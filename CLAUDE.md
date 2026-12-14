@@ -4,9 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Validator transformers (`ang3/php-etl-validator-transformer`), namespace `Ang3\Component\ETL\Bridge\Validator\`: a bridge of the ETL engine `ang3/php-etl-engine` (sibling repository `../php-etl-engine`). Requires PHP >= 8.2. It provides named transformers (`Ang3\Component\ETL\Contract\FieldTransformerInterface`) relying on validation of the values and rows with any Symfony constraint (symfony/validator).
-
-During development, the engine is read from the sibling repository (path repository in `composer.json`, volume in `compose.yaml`): replace it by the released version before publishing.
+Validator transformers (`ang3/php-etl-validator-transformer`), namespace `Ang3\Component\ETL\Bridge\Validator\`: a bridge of the ETL engine `ang3/php-etl-engine`. Requires PHP >= 8.2. It provides named transformers (`Ang3\Component\ETL\Contract\FieldTransformerInterface`) relying on validation of the values and rows with any Symfony constraint (symfony/validator).
 
 ## Language
 
