@@ -35,7 +35,7 @@ Erreurs : `invalid_field_value`, avec les paramètres `transformer`, `constraint
 enfreinte), `violation_code` (code Symfony), `violation_message` et `violations` (nombre).
 
 ```php
-// IBAN : nettoyé par le normaliseur "iban" (ang3/php-etl-normalizer-transformer), longueur contrôlée selon le registre maintenu par Symfony
+// IBAN : nettoyé par le transformer "iban" (ang3/php-etl-normalizer-transformer), longueur contrôlée selon le registre maintenu par Symfony
 steps: [new ComponentMetadata('iban'), new ComponentMetadata('validate', ['constraints' => ['Iban']])],
 // Un code de 3 à 10 caractères
 steps: [new ComponentMetadata('clean'), new ComponentMetadata('validate', ['constraints' => [['name' => 'Length', 'options' => ['min' => 3, 'max' => 10]]]])],

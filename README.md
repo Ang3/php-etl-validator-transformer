@@ -12,7 +12,7 @@ Validation for the [PHP ETL Engine](https://github.com/Ang3/php-etl-engine) with
 references (IBAN registry, BIC, countries, currencies...), standards (ISBN, Luhn, card schemes, IP...) and generic rules
 (lengths, ranges, choices, regular expressions, expressions between values).
 
-The normalizers **clean and normalize**, this bridge **validates**.
+The transformers of values **clean and normalize**, this bridge **validates**.
 
 Installation
 ------------
@@ -34,7 +34,7 @@ use Ang3\Component\ETL\Pipeline\PipelineBuilder;
 
 $builder = ValidatorComponents::register(PipelineBuilder::create()->writer($writer));
 
-// A field: cleaned by the "iban" normalizer (ang3/php-etl-normalizer-transformer), then validated against the IBAN registry
+// A field: cleaned by the "iban" transformer (ang3/php-etl-normalizer-transformer), then validated against the IBAN registry
 steps: [new ComponentMetadata('iban'), new ComponentMetadata('validate', ['constraints' => ['Iban']])],
 
 // A row: values checked together
