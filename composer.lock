@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7440a1f4330955a242ce1cbd37eef5ba",
+    "content-hash": "8499d0316219b3de70e5b30152f98be8",
     "packages": [
         {
             "name": "ang3/php-etl-engine",
